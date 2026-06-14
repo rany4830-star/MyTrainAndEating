@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>רן | סוכן בריאות וחיטוב</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- הגדרות להתקנה כאפליקציה באייפון 16 (PWA) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="החיטוב של רן">
+</head>
+<body class="bg-gray-950 text-gray-100 font-sans min-h-screen pb-12">
+
+    <div class="max-w-md mx-auto px-4 pt-6">
+        <!-- כותרת ראשית -->
+        <div class="text-center mb-6 bg-gradient-to-r from-emerald-500 to-teal-600 p-4 rounded-2xl shadow-lg">
+            <h1 class="text-2xl font-bold text-white">🎯 ממשק החיטוב של רן</h1>
+            <p class="text-xs text-emerald-100 mt-1">סוכן כושר ותזונה אישי מותאם ל-Clean Eating</p>
+        </div>
+
+        <!-- משימות יומיות -->
+        <div class="bg-gray-900 rounded-2xl p-5 shadow-xl border border-gray-800 mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold text-emerald-400">📋 מטלות יומיומיות</h2>
+                <span id="date-display" class="text-xs text-gray-400"></span>
+            </div>
+            
+            <div class="space-y-3" id="checklist-container">
+                <!-- משימה 1 -->
+                <label class="flex items-center p-3 bg-gray-850 rounded-xl border border-gray-800 cursor-pointer hover:bg-gray-800 transition">
+                    <input type="checkbox" id="window" class="w-5 h-5 text-emerald-500 rounded bg-gray-900 border-gray-700 focus:ring-emerald-500">
+                    <span class="mr-3 text-sm">חלון אכילה מבוקר (12:00 - 21:00)</span>
+                </label>
+                <!-- משימה 2 -->
+                <label class="flex items-center p-3 bg-gray-850 rounded-xl border border-gray-800 cursor-pointer hover:bg-gray-800 transition">
+                    <input type="checkbox" id="water" class="w-5 h-5 text-emerald-500 rounded bg-gray-900 border-gray-700 focus:ring-emerald-500">
+                    <span class="mr-3 text-sm">שתיית מים (יעד: ~3 ליטר)</span>
+                </label>
+                <!-- משימה 3 -->
+                <label class="flex items-center p-3 bg-gray-850 rounded-xl border border-gray-800 cursor-pointer hover:bg-gray-800 transition">
+                    <input type="checkbox" id="lunch" class="w-5 h-5 text-emerald-500 rounded bg-gray-900 border-gray-700 focus:ring-emerald-500">
+                    <span class="mr-3 text-sm">שומן בריא בצהריים (טחינה/אבוקדו/שמן זית)</span>
+                </label>
+                <!-- משימה 4 -->
+                <label class="flex items-center p-3 bg-gray-850 rounded-xl border border-gray-800 cursor-pointer hover:bg-gray-800 transition">
+                    <input type="checkbox" id="afternoon" class="w-5 h-5 text-emerald-500 rounded bg-gray-900 border-gray-700 focus:ring-emerald-500">
+                    <span class="mr-3 text-sm">שבירת לופ אחה"צ (יוגורט חלבון/תמר/אגוזים)</span>
+                </label>
+                <!-- משימה 5 -->
+                <label class="flex items-center p-3 bg-gray-850 rounded-xl border border-gray-800 cursor-pointer hover:bg-gray-800 transition">
+                    <input type="checkbox" id="workout" class="w-5 h-5 text-emerald-500 rounded bg-gray-900 border-gray-700 focus:ring-emerald-500">
+                    <span class="mr-3 text-sm font-medium text-amber-400" id="workout-text">טוען אימון יומי...</span>
+                </label>
+            </div>
+
+            <!-- הודעת פידבק דינמית -->
+            <div id="feedback-msg" class="hidden mt-4 p-3 bg-emerald-950 border border-emerald-800 text-emerald-400 text-sm text-center rounded-xl font-medium">
+                🔥 אלוף! כל הוי-אים סומנו. היום נעשה בצורה מושלמת!
+            </div>
+
+            <button onclick="resetDaily()" class="w-full mt-4 bg-gray-800 hover:bg-gray-750 text-gray-400 hover:text-red-400 text-xs py-2 rounded-xl transition border border-gray-700">
+                איפוס ליום חדש 🔄
+            </button>
+        </div>
+
+        <!-- מעקב מדדים שבועי (יום שישי) -->
+        <div class="bg-gray-900 rounded-2xl p-5 shadow-xl border border-gray-800">
+            <h2 class="text-lg font-semibold text-teal-400 mb-3">⚖️ מדדי יום שישי ומעקב היקפים</h2>
+            
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">משקל (ק"ג)</label>
+                    <input type="number" step="0.1" id="weight-input" class="w-full bg-gray-800 border border-gray-700 rounded-xl p-2.5 text-sm text-white focus:ring-teal-500 focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">היקף מותניים (ס"מ)</label>
+                    <input type="number" step="0.1" id="waist-input" class="w-full bg-gray-800 border border-gray-700 rounded-xl p-2.5 text-sm text-white focus:ring-teal-500 focus:border-teal-500">
+                </div>
+            </div>
+            <button onclick="saveMetrics()" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-medium py-2.5 rounded-xl text-sm transition shadow-md">
+                שמור מדדים במערכת
+            </button>
+
+            <!-- טבלת היסטוריה קטנה -->
+            <div class="mt-4 overflow-x-auto">
+                <table class="w-full text-right text-xs text-gray-400">
+                    <thead class="bg-gray-850 text-gray-300 uppercase border-b border-gray-800">
+                        <tr>
+                            <th class="py-2 px-3">תאריך</th>
+                            <th class="py-2 px-3">משקל</th>
+                            <th class="py-2 px-3">מותניים</th>
+                        </tr>
+                    </thead>
+                    <tbody id="metrics-table-body">
+                        <!-- נתונים יוזנו דינמית -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ניהול משימות יומיות לפי ימי השבוע של רן
+        const schedule = {
+            0: "🏋️ אימון כוח ביתי (30 דק' ליבה ומשקל גוף)",
+            1: "🏃‍♂️ אימון ריצה (או מנוחה מלאה)",
+            2: "🏃‍♂️ אימון ריצה (30 דק' אינטרוולים)",
+            3: "🏋️ אימון כוח ביתי (30 דק' ליבה ומשקל גוף)",
+            4: "🛋️ יום מנוחה מלאה והתאוששות",
+            5: "🏊 שחיית בוקר בצום (30 דק') + שקילה",
+            6: "🏃‍♂️ אימון ריצה בערב (30 דק')"
+        };
+
+        const daysInHebrew = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+        const today = new Date();
+        const dayOfWeek = today.getDay();
+        
+        // הצגת תאריך ואימון מתאים להיום
+        document.getElementById('date-display').innerText = `יום ${daysInHebrew[dayOfWeek]}, ${today.toLocaleDateString('he-IL')}`;
+        document.getElementById('workout-text').innerText = schedule[dayOfWeek];
+
+        const checkboxes = ['window', 'water', 'lunch', 'afternoon', 'workout'];
+        
+        // טעינת מצב צ'קליסט
+        checkboxes.forEach(id => {
+            const el = document.getElementById(id);
+            el.checked = localStorage.getItem(id) === 'true';
+            el.addEventListener('change', () => {
+                localStorage.setItem(id, el.checked);
+                checkFeedback();
+            });
+        });
+
+        function checkFeedback() {
+            const allChecked = checkboxes.every(id => document.getElementById(id).checked);
+            const feedback = document.getElementById('feedback-msg');
+            if (allChecked) {
+                feedback.classList.remove('hidden');
+            } else {
+                feedback.classList.add('hidden');
+            }
+        }
+        checkFeedback();
+
+        function resetDaily() {
+            if(confirm('לאפס את המשימות ליום חדש?')) {
+                checkboxes.forEach(id => {
+                    document.getElementById(id).checked = false;
+                    localStorage.setItem(id, 'false');
+                });
+                checkFeedback();
+            }
+        }
+
+        // ניהול מדדים שבועיים
+        function saveMetrics() {
+            const weight = document.getElementById('weight-input').value;
+            const waist = document.getElementById('waist-input').value;
+            if(!weight && !waist) return alert('נא להזין משקל או היקף מותניים');
+
+            const newRecord = {
+                date: new Date().toLocaleDateString('he-IL'),
+                weight: weight || '-',
+                waist: waist || '-'
+            };
+
+            let history = JSON.parse(localStorage.getItem('ran_metrics') || '[]');
+            history.unshift(newRecord); // הוספה להתחלה
+            localStorage.setItem('ran_metrics', JSON.stringify(history));
+            
+            document.getElementById('weight-input').value = '';
+            document.getElementById('waist-input').value = '';
+            renderMetrics();
+        }
+
+        function renderMetrics() {
+            const history = JSON.parse(localStorage.getItem('ran_metrics') || '[]');
+            const tbody = document.getElementById('metrics-table-body');
+            tbody.innerHTML = history.map(row => `
+                <tr class="border-b border-gray-850">
+                    <td class="py-2 px-3">${row.date}</td>
+                    <td class="py-2 px-3 text-emerald-400 font-medium">${row.weight} ק"ג</td>
+                    <td class="py-2 px-3 text-teal-400 font-medium">${row.waist} ס"מ</td>
+                </tr>
+            `).join('');
+        }
+        renderMetrics();
+    </script>
+</body>
+</html>
